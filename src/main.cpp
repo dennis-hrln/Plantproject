@@ -71,6 +71,9 @@ screen lcd_screen(&lcd);
 bool humidity_control(plant *);
 volatile bool next_button_pressed = false;
 volatile bool select_button_pressed = false;
+volatile unsigned long last_next_interrupt = 0;
+volatile unsigned long last_select_interrupt = 0;
+const unsigned long DEBOUNCE_MS = 50;
 bool rtc_available;
 bool sd_card_working; // does this project use a working sd card?
 unsigned long last_frame_time;
@@ -81,13 +84,17 @@ bool wet_calibrated = true;
 
 void check_next_button()
 {
-	next_button_pressed = true;
-	// Serial.println(F("next button pressed"));
+	if (millis() - last_next_interrupt > DEBOUNCE_MS) {
+		next_button_pressed = true;
+		last_next_interrupt = millis();
+	}
 }
 void check_select_button()
 {
-	// Serial.println(F("select button pressed"));
-	select_button_pressed = true;
+	if (millis() - last_select_interrupt > DEBOUNCE_MS) {
+		select_button_pressed = true;
+		last_select_interrupt = millis();
+	}
 }
 
 
@@ -158,7 +165,7 @@ void loop()
 	if (sd_card_working == true){ // && (millis() - micro_sd.last_data_write > micro_sd.data_frequency && millis()> 5000)
 		micro_sd.write_to_SDcard(&thisplant, &time_now);
 	}
-	if (last_frame_time + (1000/fps) < millis())
+	if (millis() - last_frame_time >= (unsigned long)(1000/fps))
 	{
 	lcd_screen.update_screen(
 		thisplant.planttype, thisplant.get_humidity(), thisplant.optimal_humidity,

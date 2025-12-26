@@ -46,53 +46,43 @@ void SD_Card::write_to_SDcard(plant *plant_instance, TimeStruct *now)
 
         }
         Serial.println(filename);
-        file.print(F("test")); //delete test, but keep println for newline between values
-        file.println();
-        // open file for writing 24.09.24
-        //filename in sd module max 12 chars
-        // snprintf(filename, sizeof(filename), "%s_%04d.%02d.%02d_data.csv", plant_instance->planttype,
-        //          Year, Month, Day);
-        // Serial.print(filename);
         
-        // if the file is not initialised yet -> titles for csv file (if init == false)
-        if (!this->init)
+        // Check if file is new (size 0) to write header
+        // Note: FILE_WRITE appends, so we check if file was just created
+        if (file.size() == 0)
         {
             file.print(this->data_names);
-            this->init = true;
         }
+        
+        // Convert bool to string representation
+        const char *watered_str = plant_instance->watered ? "true" : "false";
 
-        else
-        {           
-                // Convert bool to string representation
-            const char *watered_str = plant_instance->watered ? "true" : "false";
-
-                // print the data to the file in csv format
-                // create one giant string with all the data in it
-            file.print(Year);
-            file.print(F(", "));
-            file.print(Month);
-            file.print(F(", "));
-            file.print(Day);
-            file.print(F(", "));
-            file.print(Hour);
-            file.print(F(", "));
-            file.print(Minute);
-            file.print(F(", "));
-            file.print(Second);
-            file.print(F(", "));
-            file.print(plant_instance->planttype);
-            file.print(F(", "));
-            file.print(plant_instance->optimal_humidity);
-            file.print(F(", "));
-            file.print(plant_instance->get_humidity());
-            file.print(F(", "));
-            file.print(watered_str);
-            plant_instance->watered = false; // reset the watered variable to false after writing to the file
-            Serial.print(F("Data written to file: "));
-        }    
+        // print the data to the file in csv format
+        file.print(Year);
+        file.print(F(", "));
+        file.print(Month);
+        file.print(F(", "));
+        file.print(Day);
+        file.print(F(", "));
+        file.print(Hour);
+        file.print(F(", "));
+        file.print(Minute);
+        file.print(F(", "));
+        file.print(Second);
+        file.print(F(", "));
+        file.print(plant_instance->planttype);
+        file.print(F(", "));
+        file.print(plant_instance->optimal_humidity);
+        file.print(F(", "));
+        file.print(plant_instance->get_humidity());
+        file.print(F(", "));
+        file.print(watered_str); // println to add newline after each data row
+        
+        plant_instance->watered = false; // reset the watered variable to false after writing to the file
+        Serial.println(F("Data written to file"));
+        
+        file.close(); // close the file after writing to it
     }
-    file.close(); // close the file after writing to it
-    
 }
 
 void SD_Card::write_to_pc(unsigned long data_frequency, plant *plant_instance)
@@ -109,12 +99,6 @@ void SD_Card::write_to_pc(unsigned long data_frequency, plant *plant_instance)
     else
     {
         if (millis() - this->last_data_write < data_frequency)
-        {
-            return;
-        }
-        {
-            return;
-        }
         {
             return;
         }

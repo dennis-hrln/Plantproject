@@ -254,9 +254,9 @@ void adjust_second(Ds1302* rtc)
     if (second > 59)
     {
         second = 0;
+    }
     Ds1302::DateTime newTime = {now.year, now.month, now.day, now.hour, now.minute, second, now.dow};
     rtc->setDateTime(&newTime); // Set the RTC to the new second
-}
 }
 
 bool starting_up(byte* rtc)
