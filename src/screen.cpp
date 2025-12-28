@@ -14,7 +14,7 @@ void screen::innit()
     lcd->init();
     lcd->backlight();
     lcd->setCursor(0, 0);
-    lcd->print("Instagram");
+    lcd->print(F("Instagram"));
     lcd->setCursor(0, 1);
     lcd->print(F("3dEngineeringDE"));
     this->disp_status = STARTUP;
@@ -53,12 +53,12 @@ void screen::home_disp(const char *plantname, int humidity, int optimal_humidity
         lcd->setCursor(0, 0);
         lcd->print(plantname);
         lcd->setCursor(0, 1);
-        lcd->print("Hum. ");
+        lcd->print(F("Hum. "));
 
         lcd->setCursor(8, 1);
-        lcd->print("% / ");
+        lcd->print(F("% / "));
         lcd->print(optimal_humidity);
-        lcd->print("%");
+        lcd->print(F("%"));
     }
 
     if ((prev_humidity != humidity && ((millis() - hum_last_refresh) > hum_refresh_rate)) || refresh == true)
@@ -101,7 +101,7 @@ void screen::water_disp(unsigned int year, unsigned int month, unsigned int day,
         lcd->backlight();
     }
     lcd->setCursor(0, 0);
-    lcd->print("Last watered:");
+    lcd->print(F("Last watered:"));
     lcd->setCursor(0, 1);
     lcd->print(day);
     lcd->print(F("."));
@@ -132,9 +132,9 @@ void screen::calibration_disp()
         {
 
             lcd->setCursor(0, 0);
-            lcd->print("calibrate dry");
+            lcd->print(F("calibrate dry"));
             lcd->setCursor(0, 1);
-            lcd->print("calibrate wet");
+            lcd->print(F("calibrate wet"));
             if (this->disp_status == screen::WET_CALIBRATION)
             {
                 lcd->setCursor(15, 1);
@@ -161,11 +161,11 @@ void screen::calibrated_value_disp(bool is_dry_calibration, int new_value)
     lcd->setCursor(0, 0);
     if (is_dry_calibration == true)
     {
-        lcd->print("New Dry Value: ");
+        lcd->print(F("New Dry Value: "));
     }
     else
     {
-        lcd->print("New Wet Value: ");
+        lcd->print(F("New Wet Value: "));
     }
     lcd->setCursor(0, 1);
     lcd->print(new_value);
@@ -188,13 +188,13 @@ void screen::date_disp(unsigned int year, unsigned int month, unsigned int day, 
         lcd->print(F("0"));
     }
     lcd->print(year);
-    lcd->print("/");
+    lcd->print(F("/"));
     if (month < 10)
     {
         lcd->print(F("0"));
     }
     lcd->print(month);
-    lcd->print("/");
+    lcd->print(F("/"));
     if (day < 10)
     {
         lcd->print(F("0"));
@@ -344,7 +344,7 @@ unsigned int year, unsigned int month, unsigned int day, unsigned int hour, unsi
         case STARTUP:
                 lcd->clear();
 				lcd->setCursor(0, 0);
-				lcd->print("loading...");
+				lcd->print(F("loading..."));
 				delay(2000);
                 this->disp_status = HOME;
             break;
